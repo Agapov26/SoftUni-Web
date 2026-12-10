@@ -3,8 +3,20 @@
   "WorkspaceRootPath": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Migrations\\20261210214655_AddIdentityTables.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:GrandStay\\Migrations\\20261210214655_AddIdentityTables.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\migrations\\20261109180741_initialcreate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|solutionrelative:grandstay\\migrations\\20261109180741_initialcreate.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\grandstay.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
       "RelativeMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|solutionrelative:grandstay\\grandstay.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\models\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|solutionrelative:grandstay\\models\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -13,10 +25,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|solutionrelative:grandstay\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\models\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|solutionrelative:grandstay\\models\\applicationuser.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\controllers\\bookingscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -43,14 +51,40 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "20261210214655_AddIdentityTables.cs",
+              "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Migrations\\20261210214655_AddIdentityTables.cs",
+              "RelativeDocumentMoniker": "GrandStay\\Migrations\\20261210214655_AddIdentityTables.cs",
+              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Migrations\\20261210214655_AddIdentityTables.cs",
+              "RelativeToolTip": "GrandStay\\Migrations\\20261210214655_AddIdentityTables.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-10T21:46:56.806Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "20261109180741_InitialCreate.cs",
+              "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Migrations\\20261109180741_InitialCreate.cs",
+              "RelativeDocumentMoniker": "GrandStay\\Migrations\\20261109180741_InitialCreate.cs",
+              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Migrations\\20261109180741_InitialCreate.cs",
+              "RelativeToolTip": "GrandStay\\Migrations\\20261109180741_InitialCreate.cs",
+              "ViewState": "AgIAAJ8AAAAAAAAAAAAIwLUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-10T21:45:13.025Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "GrandStay",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\GrandStay.csproj",
               "RelativeDocumentMoniker": "GrandStay\\GrandStay.csproj",
-              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\GrandStay.csproj",
-              "RelativeToolTip": "GrandStay\\GrandStay.csproj",
+              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\GrandStay.csproj*",
+              "RelativeToolTip": "GrandStay\\GrandStay.csproj*",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-10T12:21:28.56Z",
+              "WhenOpened": "2026-12-10T21:43:43.063Z",
               "EditorCaption": ""
             },
             {
@@ -68,7 +102,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 5,
               "Title": "ApplicationDbContext.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Data\\ApplicationDbContext.cs",
               "RelativeDocumentMoniker": "GrandStay\\Data\\ApplicationDbContext.cs",
@@ -76,12 +110,11 @@
               "RelativeToolTip": "GrandStay\\Data\\ApplicationDbContext.cs",
               "ViewState": "AgIAABEAAAAAAAAAAAAswCMAAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-10T12:11:49.745Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-10T12:11:49.745Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Program.cs",
               "RelativeDocumentMoniker": "GrandStay\\Program.cs",
@@ -89,12 +122,11 @@
               "RelativeToolTip": "GrandStay\\Program.cs",
               "ViewState": "AgIAAB4AAAAAAAAAAAAiwDsAAAAHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-10T11:57:36.546Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-10T11:57:36.546Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 7,
               "Title": "BookingService.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Services\\BookingService.cs",
               "RelativeDocumentMoniker": "GrandStay\\Services\\BookingService.cs",
@@ -102,12 +134,11 @@
               "RelativeToolTip": "GrandStay\\Services\\BookingService.cs",
               "ViewState": "AgIAAMQAAAAAAAAAAAAqwNEAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-10T11:56:28.235Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-10T11:56:28.235Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 8,
               "Title": "IBookingService.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Services\\Interfaces\\IBookingService.cs",
               "RelativeDocumentMoniker": "GrandStay\\Services\\Interfaces\\IBookingService.cs",
@@ -115,12 +146,11 @@
               "RelativeToolTip": "GrandStay\\Services\\Interfaces\\IBookingService.cs",
               "ViewState": "AgIAAAgAAAAAAAAAAAAuwBYAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-10T11:54:10.411Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-10T11:54:10.411Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 6,
               "Title": "BookingsController.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Controllers\\BookingsController.cs",
               "RelativeDocumentMoniker": "GrandStay\\Controllers\\BookingsController.cs",
@@ -128,8 +158,7 @@
               "RelativeToolTip": "GrandStay\\Controllers\\BookingsController.cs",
               "ViewState": "AgIAANAAAAAAAAAAAAAmwNwAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-10T11:52:32.765Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-10T11:52:32.765Z"
             }
           ]
         }
