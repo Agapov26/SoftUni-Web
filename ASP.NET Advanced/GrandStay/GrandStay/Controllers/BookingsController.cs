@@ -1,28 +1,22 @@
-using GrandStay.Data;
 using GrandStay.Models;
+using GrandStay.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace GrandStay.Controllers
 {
     public class BookingsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IBookingService _bookingService;
 
-        public BookingsController(ApplicationDbContext context)
+        public BookingsController(IBookingService bookingService)
         {
-            _context = context;
+            _bookingService = bookingService;
         }
 
         public async Task<IActionResult> Index()
         {
-            var bookings = await _context.Bookings
-                .Include(b => b.Guest)
-                .Include(b => b.Room)
-                    .ThenInclude(r => r.RoomType)
-                .OrderByDescending(b => b.CreatedAt)
-                .ToListAsync();
+            var bookings = await _bookingService.GetAllAsync();
 
             return View(bookings);
         }
@@ -34,11 +28,7 @@ namespace GrandStay.Controllers
                 return NotFound();
             }
 
-            var booking = await _context.Bookings
-                .Include(b => b.Guest)
-                .Include(b => b.Room)
-                    .ThenInclude(r => r.RoomType)
-                .FirstOrDefaultAsync(b => b.Id == id);
+            var booking = await _bookingService.GetByIdAsync(id.Value);
 
             if (booking == null)
             {
@@ -52,6 +42,7 @@ namespace GrandStay.Controllers
         public async Task<IActionResult> Create()
         {
             await PopulateDropdownsAsync();
+
             return View();
         }
 
@@ -65,77 +56,19 @@ namespace GrandStay.Controllers
             ModelState.Remove(nameof(Booking.Guest));
             ModelState.Remove(nameof(Booking.Room));
 
-            booking.CheckIn = booking.CheckIn.Date;
-            booking.CheckOut = booking.CheckOut.Date;
-
-            bool validDates = booking.CheckOut > booking.CheckIn;
-
-            if (!validDates)
-            {
-                ModelState.AddModelError(
-                    nameof(Booking.CheckOut),
-                    "Check-out date must be after check-in date.");
-            }
-
-            var room = await _context.Rooms
-                .Include(r => r.RoomType)
-                .FirstOrDefaultAsync(r => r.Id == booking.RoomId);
-
-            if (room == null)
-            {
-                ModelState.AddModelError(
-                    nameof(Booking.RoomId),
-                    "Please select a valid room.");
-            }
-            else if (!room.IsActive)
-            {
-                ModelState.AddModelError(
-                    nameof(Booking.RoomId),
-                    "This room is currently inactive.");
-            }
-
-            bool guestExists = await _context.Guests
-                .AnyAsync(g => g.Id == booking.GuestId);
-
-            if (!guestExists)
-            {
-                ModelState.AddModelError(
-                    nameof(Booking.GuestId),
-                    "Please select a valid guest.");
-            }
-
-            if (room != null && room.IsActive && validDates)
-            {
-                bool hasOverlap = await _context.Bookings.AnyAsync(b =>
-                    b.RoomId == booking.RoomId &&
-                    b.Status != BookingStatus.Cancelled &&
-                    b.CheckIn < booking.CheckOut &&
-                    b.CheckOut > booking.CheckIn);
-
-                if (hasOverlap)
-                {
-                    ModelState.AddModelError(
-                        nameof(Booking.RoomId),
-                        "This room is already booked for the selected dates.");
-                }
-
-                int nights = (booking.CheckOut - booking.CheckIn).Days;
-
-                booking.TotalPrice = room.RoomType.BasePrice * nights;
-            }
-
             if (ModelState.IsValid)
             {
-                booking.Status = BookingStatus.Pending;
-                booking.CreatedAt = DateTime.UtcNow;
+                var result = await _bookingService.CreateAsync(booking);
 
-                _context.Bookings.Add(booking);
-                await _context.SaveChangesAsync();
+                if (result.Success)
+                {
+                    TempData["SuccessMessage"] =
+                        "Booking created successfully.";
 
-                TempData["SuccessMessage"] =
-                    "Booking created successfully.";
+                    return RedirectToAction(nameof(Index));
+                }
 
-                return RedirectToAction(nameof(Index));
+                ModelState.AddModelError(string.Empty, result.Error!);
             }
 
             await PopulateDropdownsAsync(
@@ -145,6 +78,7 @@ namespace GrandStay.Controllers
             return View(booking);
         }
 
+        // GET: Bookings/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -152,7 +86,7 @@ namespace GrandStay.Controllers
                 return NotFound();
             }
 
-            var booking = await _context.Bookings.FindAsync(id);
+            var booking = await _bookingService.GetByIdAsync(id.Value);
 
             if (booking == null)
             {
@@ -183,108 +117,39 @@ namespace GrandStay.Controllers
             ModelState.Remove(nameof(Booking.Guest));
             ModelState.Remove(nameof(Booking.Room));
 
-            var booking = await _context.Bookings.FindAsync(id);
+            var existingBooking = await _bookingService.GetByIdAsync(id);
 
-            if (booking == null)
+            if (existingBooking == null)
             {
                 return NotFound();
             }
 
-            updatedBooking.CheckIn = updatedBooking.CheckIn.Date;
-            updatedBooking.CheckOut = updatedBooking.CheckOut.Date;
-
-            bool validDates =
-                updatedBooking.CheckOut > updatedBooking.CheckIn;
-
-            if (!validDates)
+            if (ModelState.IsValid)
             {
-                ModelState.AddModelError(
-                    nameof(Booking.CheckOut),
-                    "Check-out date must be after check-in date.");
-            }
+                var result = await _bookingService.UpdateAsync(
+                    id,
+                    updatedBooking);
 
-            var room = await _context.Rooms
-                .Include(r => r.RoomType)
-                .FirstOrDefaultAsync(r => r.Id == updatedBooking.RoomId);
-
-            if (room == null)
-            {
-                ModelState.AddModelError(
-                    nameof(Booking.RoomId),
-                    "Please select a valid room.");
-            }
-
-            bool guestExists = await _context.Guests
-                .AnyAsync(g => g.Id == updatedBooking.GuestId);
-
-            if (!guestExists)
-            {
-                ModelState.AddModelError(
-                    nameof(Booking.GuestId),
-                    "Please select a valid guest.");
-            }
-
-            if (updatedBooking.Status != BookingStatus.Cancelled)
-            {
-                if (room != null && !room.IsActive)
+                if (result.Success)
                 {
-                    ModelState.AddModelError(
-                        nameof(Booking.RoomId),
-                        "This room is currently inactive.");
+                    TempData["SuccessMessage"] =
+                        "Booking updated successfully.";
+
+                    return RedirectToAction(nameof(Index));
                 }
 
-                if (room != null && room.IsActive && validDates)
-                {
-                    bool hasOverlap = await _context.Bookings.AnyAsync(b =>
-                        b.Id != id &&
-                        b.RoomId == updatedBooking.RoomId &&
-                        b.Status != BookingStatus.Cancelled &&
-                        b.CheckIn < updatedBooking.CheckOut &&
-                        b.CheckOut > updatedBooking.CheckIn);
-
-                    if (hasOverlap)
-                    {
-                        ModelState.AddModelError(
-                            nameof(Booking.RoomId),
-                            "This room is already booked for the selected dates.");
-                    }
-                }
+                ModelState.AddModelError(string.Empty, result.Error!);
             }
 
-            if (room != null && validDates)
-            {
-                int nights = (updatedBooking.CheckOut -
-                              updatedBooking.CheckIn).Days;
+            await PopulateDropdownsAsync(
+                updatedBooking.GuestId,
+                updatedBooking.RoomId,
+                updatedBooking.Status);
 
-                updatedBooking.TotalPrice =
-                    room.RoomType.BasePrice * nights;
-            }
-
-            if (!ModelState.IsValid)
-            {
-                await PopulateDropdownsAsync(
-                    updatedBooking.GuestId,
-                    updatedBooking.RoomId,
-                    updatedBooking.Status);
-
-                return View(updatedBooking);
-            }
-
-            booking.GuestId = updatedBooking.GuestId;
-            booking.RoomId = updatedBooking.RoomId;
-            booking.CheckIn = updatedBooking.CheckIn;
-            booking.CheckOut = updatedBooking.CheckOut;
-            booking.TotalPrice = updatedBooking.TotalPrice;
-            booking.Status = updatedBooking.Status;
-
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] =
-                "Booking updated successfully.";
-
-            return RedirectToAction(nameof(Index));
+            return View(updatedBooking);
         }
 
+        // GET: Bookings/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -292,10 +157,7 @@ namespace GrandStay.Controllers
                 return NotFound();
             }
 
-            var booking = await _context.Bookings
-                .Include(b => b.Guest)
-                .Include(b => b.Room)
-                .FirstOrDefaultAsync(b => b.Id == id);
+            var booking = await _bookingService.GetByIdAsync(id.Value);
 
             if (booking == null)
             {
@@ -309,15 +171,12 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var booking = await _context.Bookings.FindAsync(id);
+            bool deleted = await _bookingService.DeleteAsync(id);
 
-            if (booking == null)
+            if (!deleted)
             {
                 return NotFound();
             }
-
-            _context.Bookings.Remove(booking);
-            await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] =
                 "Booking deleted successfully.";
@@ -330,16 +189,10 @@ namespace GrandStay.Controllers
             int? selectedRoom = null,
             BookingStatus selectedStatus = BookingStatus.Pending)
         {
-            var guests = await _context.Guests
-                .OrderBy(g => g.LastName)
-                .ThenBy(g => g.FirstName)
-                .ToListAsync();
+            var guests = await _bookingService.GetGuestsForDropdownAsync();
 
-            var rooms = await _context.Rooms
-                .Where(r => r.IsActive ||
-                            (selectedRoom.HasValue && r.Id == selectedRoom.Value))
-                .OrderBy(r => r.RoomNumber)
-                .ToListAsync();
+            var rooms = await _bookingService.GetRoomsForDropdownAsync(
+                selectedRoom);
 
             ViewBag.GuestId = new SelectList(
                 guests,
