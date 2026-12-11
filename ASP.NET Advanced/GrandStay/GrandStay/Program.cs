@@ -1,3 +1,4 @@
+
 using GrandStay.Data;
 using GrandStay.Models;
 using GrandStay.Services;
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddScoped<IBookingService, BookingService>();
 
+// ASP.NET Identity configuration
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 6;
@@ -28,6 +30,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Authentication cookie configuration
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -36,28 +39,29 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
+// Create the required roles if they do not exist
 using (var scope = app.Services.CreateScope())
 {
-    //var roleManager = scope.ServiceProvider
-    //    .GetRequiredService<RoleManager<IdentityRole>>();
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
 
-    //string[] roles = { "User", "Administrator" };
+    string[] roles = { "User", "Administrator" };
 
-    //foreach (var role in roles)
-    //{
-    //    if (!await roleManager.RoleExistsAsync(role))
-    //    {
-    //        var result = await roleManager.CreateAsync(
-    //            new IdentityRole(role));
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            var result = await roleManager.CreateAsync(
+                new IdentityRole(role));
 
-    //        if (!result.Succeeded)
-    //        {
-    //            throw new Exception(
-    //                $"Could not create role '{role}': " +
-    //                string.Join(", ", result.Errors.Select(e => e.Description)));
-    //        }
-    //    }
-    //}
+            if (!result.Succeeded)
+            {
+                throw new Exception(
+                    $"Could not create role '{role}': " +
+                    string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
+    }
 }
 
 if (!app.Environment.IsDevelopment())
