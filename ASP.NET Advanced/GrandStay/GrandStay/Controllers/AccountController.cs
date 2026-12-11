@@ -51,7 +51,7 @@ namespace GrandStay.Controllers
             {
                 UserName = model.Email,
                 Email = model.Email,
-                PhoneNumber = null
+                PhoneNumber = null 
             };
 
             var result = await _userManager.CreateAsync(
