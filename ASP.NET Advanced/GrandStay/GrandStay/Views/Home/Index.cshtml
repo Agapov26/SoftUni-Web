@@ -11,7 +11,9 @@
             <p class="text-muted mb-0">Manage all rooms in GrandStay.</p>
         </div>
 
-        <a asp-action="Create" class="btn btn-primary">
+        <a asp-controller="Rooms"
+           asp-action="Create"
+           class="btn btn-primary">
             + Add New Room
         </a>
     </div>
@@ -30,7 +32,7 @@
         </div>
     }
 
-    @if (!Model.Any())
+    @if (Model == null || !Model.Any())
     {
         <div class="alert alert-info">
             No rooms have been added yet.
@@ -49,11 +51,13 @@
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach (var item in Model)
                     {
                         <tr>
                             <td>@item.RoomNumber</td>
+
                             <td>
                                 @(string.IsNullOrEmpty(item.Description)
                                     ? "No description"
@@ -61,7 +65,9 @@
                                         ? item.Description.Substring(0, 60) + "..."
                                         : item.Description)
                             </td>
+
                             <td>@(item.RoomType?.Name ?? "Not assigned")</td>
+
                             <td>
                                 @if (item.IsActive)
                                 {
@@ -72,6 +78,7 @@
                                     <span class="badge bg-secondary">Inactive</span>
                                 }
                             </td>
+
                             <td class="text-end">
                                 <div class="d-flex justify-content-end gap-1 flex-wrap">
                                     <a asp-controller="RoomAmenities"
@@ -82,19 +89,22 @@
                                         Amenities
                                     </a>
 
-                                    <a asp-action="Details"
+                                    <a asp-controller="Rooms"
+                                       asp-action="Details"
                                        asp-route-id="@item.Id"
                                        class="btn btn-sm btn-outline-info">
                                         Details
                                     </a>
 
-                                    <a asp-action="Edit"
+                                    <a asp-controller="Rooms"
+                                       asp-action="Edit"
                                        asp-route-id="@item.Id"
                                        class="btn btn-sm btn-outline-primary">
                                         Edit
                                     </a>
 
-                                    <a asp-action="Delete"
+                                    <a asp-controller="Rooms"
+                                       asp-action="Delete"
                                        asp-route-id="@item.Id"
                                        class="btn btn-sm btn-outline-danger">
                                         Delete

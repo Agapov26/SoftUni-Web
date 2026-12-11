@@ -51,7 +51,8 @@ namespace GrandStay.Controllers
             {
                 UserName = model.Email,
                 Email = model.Email,
-                PhoneNumber = null 
+                FirstName = model.FirstName,
+                LastName = model.LastName
             };
 
             var result = await _userManager.CreateAsync(
@@ -70,13 +71,17 @@ namespace GrandStay.Controllers
 
                     foreach (var error in roleResult.Errors)
                     {
-                        ModelState.AddModelError(string.Empty, error.Description);
+                        ModelState.AddModelError(
+                            string.Empty,
+                            error.Description);
                     }
 
                     return View(model);
                 }
 
-                await _signInManager.SignInAsync(user, isPersistent: false);
+                await _signInManager.SignInAsync(
+                    user,
+                    isPersistent: false);
 
                 TempData["SuccessMessage"] =
                     "Your account has been created successfully.";
@@ -86,7 +91,9 @@ namespace GrandStay.Controllers
 
             foreach (var error in result.Errors)
             {
-                ModelState.AddModelError(string.Empty, error.Description);
+                ModelState.AddModelError(
+                    string.Empty,
+                    error.Description);
             }
 
             return View(model);
