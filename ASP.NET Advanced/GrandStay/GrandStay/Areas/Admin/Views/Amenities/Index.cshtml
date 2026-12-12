@@ -1,0 +1,44 @@
+﻿@model IEnumerable<GrandStay.Models.Amenity>
+
+@{
+    ViewData["Title"] = "Manage Amenities";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h1>Manage Amenities</h1>
+        <p class="text-muted mb-0">
+            View all hotel amenities.
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No amenities have been added yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var amenity in Model)
+                    {
+                        <tr>
+                            <td>@amenity.Name</td>
+                            <td>@amenity.Description</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

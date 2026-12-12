@@ -2,7 +2,7 @@
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="container py-4">
+<div class="container-fluid">
     <div class="mb-4">
         <h1>Admin Dashboard</h1>
         <p class="text-muted">
@@ -11,14 +11,15 @@
     </div>
 
     <div class="row g-4">
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title">Rooms</h5>
                     <p class="card-text">
-                        Manage hotel rooms and their availability.
+                        View all hotel rooms and their availability.
                     </p>
-                    <a asp-controller="Rooms"
+                    <a asp-area="Admin"
+                       asp-controller="Rooms"
                        asp-action="Index"
                        class="btn btn-primary">
                         Manage Rooms
@@ -27,14 +28,15 @@
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title">Bookings</h5>
                     <p class="card-text">
-                        Manage guest reservations.
+                        View all hotel reservations.
                     </p>
-                    <a asp-controller="Bookings"
+                    <a asp-area="Admin"
+                       asp-controller="Bookings"
                        asp-action="Index"
                        class="btn btn-primary">
                         Manage Bookings
@@ -43,14 +45,15 @@
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title">Guests</h5>
                     <p class="card-text">
-                        View and manage hotel guests.
+                        View registered hotel guests.
                     </p>
-                    <a asp-controller="Guests"
+                    <a asp-area="Admin"
+                       asp-controller="Guests"
                        asp-action="Index"
                        class="btn btn-primary">
                         Manage Guests
@@ -59,17 +62,52 @@
             </div>
         </div>
 
-        <div class="col-md-6 col-lg-3">
+        <div class="col-md-6 col-lg-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title">Room Types</h5>
                     <p class="card-text">
-                        Manage room categories and prices.
+                        View room categories and base prices.
                     </p>
-                    <a asp-controller="RoomTypes"
+                    <a asp-area="Admin"
+                       asp-controller="RoomTypes"
                        asp-action="Index"
                        class="btn btn-primary">
                         Manage Room Types
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Amenities</h5>
+                    <p class="card-text">
+                        View available hotel amenities.
+                    </p>
+                    <a asp-area="Admin"
+                       asp-controller="Amenities"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Amenities
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Room Amenities</h5>
+                    <p class="card-text">
+                        View amenities assigned to each room.
+                    </p>
+                    <a asp-area="Admin"
+                       asp-controller="RoomAmenities"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Room Amenities
                     </a>
                 </div>
             </div>

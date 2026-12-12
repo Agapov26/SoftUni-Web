@@ -25,7 +25,10 @@
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target="#adminNavbar">
+                        data-bs-target="#adminNavbar"
+                        aria-controls="adminNavbar"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -39,44 +42,58 @@
                                 Dashboard
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link"
-                               asp-area=""
+                               asp-area="Admin"
                                asp-controller="Rooms"
                                asp-action="Index">
                                 Rooms
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link"
-                               asp-area=""
+                               asp-area="Admin"
                                asp-controller="Bookings"
                                asp-action="Index">
                                 Bookings
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link"
-                               asp-area=""
+                               asp-area="Admin"
                                asp-controller="Guests"
                                asp-action="Index">
                                 Guests
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link"
-                               asp-area=""
+                               asp-area="Admin"
                                asp-controller="RoomTypes"
                                asp-action="Index">
                                 Room Types
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a class="nav-link"
-                               asp-area=""
+                               asp-area="Admin"
                                asp-controller="Amenities"
                                asp-action="Index">
                                 Amenities
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-area="Admin"
+                               asp-controller="RoomAmenities"
+                               asp-action="Index">
+                                Room Amenities
                             </a>
                         </li>
                     </ul>

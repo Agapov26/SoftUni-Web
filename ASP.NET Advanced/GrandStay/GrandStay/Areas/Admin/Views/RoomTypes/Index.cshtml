@@ -1,0 +1,46 @@
+﻿@model IEnumerable<GrandStay.Models.RoomType>
+
+@{
+    ViewData["Title"] = "Manage Room Types";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h1>Manage Room Types</h1>
+        <p class="text-muted mb-0">
+            View all available room categories.
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No room types have been added yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Base Price</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var roomType in Model)
+                    {
+                        <tr>
+                            <td>@roomType.Name</td>
+                            <td>@roomType.Description</td>
+                            <td>@roomType.BasePrice.ToString("F2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
