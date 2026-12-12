@@ -1,0 +1,72 @@
+﻿@model IEnumerable<GrandStay.Models.Room>
+
+@{
+    ViewData["Title"] = "Manage Rooms";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>Manage Rooms</h1>
+            <p class="text-muted mb-0">
+                View and manage all GrandStay hotel rooms.
+            </p>
+        </div>
+
+        <a asp-area=""
+           asp-controller="Rooms"
+           asp-action="Create"
+           class="btn btn-primary">
+            + Add New Room
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No rooms have been added yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Room Number</th>
+                        <th>Description</th>
+                        <th>Room Type</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var room in Model)
+                    {
+                        <tr>
+                            <td>@room.RoomNumber</td>
+                            <td>
+                                @(string.IsNullOrWhiteSpace(room.Description)
+                                    ? "No description"
+                                    : room.Description)
+                            </td>
+                            <td>
+                                @(room.RoomType?.Name ?? "Not assigned")
+                            </td>
+                            <td>
+                                @if (room.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactive</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

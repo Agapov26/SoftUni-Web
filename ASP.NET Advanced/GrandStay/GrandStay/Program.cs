@@ -38,8 +38,13 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider
+    var serviceProvider = scope.ServiceProvider;
+
+    var roleManager = serviceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
+
+    var userManager = serviceProvider
+        .GetRequiredService<UserManager<ApplicationUser>>();
 
     string[] roles = { "User", "Administrator" };
 
@@ -55,6 +60,53 @@ using (var scope = app.Services.CreateScope())
                 throw new Exception(
                     $"Could not create role '{role}': " +
                     string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
+        }
+    }
+
+    var adminEmail = builder.Configuration["Admin:Email"];
+    var adminPassword = builder.Configuration["Admin:Password"];
+
+    if (!string.IsNullOrWhiteSpace(adminEmail) &&
+        !string.IsNullOrWhiteSpace(adminPassword))
+    {
+        var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+        if (adminUser == null)
+        {
+            adminUser = new ApplicationUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                FirstName = "GrandStay",
+                LastName = "Administrator"
+            };
+
+            var createResult = await userManager.CreateAsync(
+                adminUser,
+                adminPassword);
+
+            if (!createResult.Succeeded)
+            {
+                throw new Exception(
+                    "Could not create administrator: " +
+                    string.Join(", ",
+                        createResult.Errors.Select(e => e.Description)));
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(
+                adminUser, "Administrator"))
+        {
+            var roleResult = await userManager.AddToRoleAsync(
+                adminUser, "Administrator");
+
+            if (!roleResult.Succeeded)
+            {
+                throw new Exception(
+                    "Could not assign Administrator role: " +
+                    string.Join(", ",
+                        roleResult.Errors.Select(e => e.Description)));
             }
         }
     }

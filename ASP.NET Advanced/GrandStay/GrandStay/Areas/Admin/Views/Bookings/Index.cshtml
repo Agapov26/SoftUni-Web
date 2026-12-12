@@ -1,0 +1,73 @@
+﻿@model IEnumerable<GrandStay.Models.Booking>
+
+@{
+    ViewData["Title"] = "Manage Bookings";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h1>Manage Bookings</h1>
+        <p class="text-muted mb-0">
+            View all hotel reservations.
+        </p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No bookings have been created yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var booking in Model)
+                    {
+                        <tr>
+                            <td>
+                                @(booking.Guest != null
+                                    ? $"{booking.Guest.FirstName} {booking.Guest.LastName}"
+                                    : "Unknown guest")
+                            </td>
+
+                            <td>
+                                @(booking.Room?.RoomNumber ?? "N/A")
+                            </td>
+
+                            <td>
+                                @booking.CheckIn.ToString("dd.MM.yyyy")
+                            </td>
+
+                            <td>
+                                @booking.CheckOut.ToString("dd.MM.yyyy")
+                            </td>
+
+                            <td>
+                                @booking.TotalPrice.ToString("F2")
+                            </td>
+
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @booking.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
