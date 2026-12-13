@@ -40,6 +40,10 @@ using (var scope = app.Services.CreateScope())
 {
     var serviceProvider = scope.ServiceProvider;
 
+    // Seed hotel data
+    await SeedData.InitializeAsync(serviceProvider);
+
+    // Seed Identity roles and administrator
     var roleManager = serviceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -59,7 +63,8 @@ using (var scope = app.Services.CreateScope())
             {
                 throw new Exception(
                     $"Could not create role '{role}': " +
-                    string.Join(", ", result.Errors.Select(e => e.Description)));
+                    string.Join(", ",
+                        result.Errors.Select(e => e.Description)));
             }
         }
     }
