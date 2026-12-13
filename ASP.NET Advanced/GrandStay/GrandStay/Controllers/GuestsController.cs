@@ -8,19 +8,52 @@ namespace GrandStay.Controllers
     public class GuestsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private const int PageSize = 10;
 
         public GuestsController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchString,
+            int pageNumber = 1)
         {
-            var guests = await _context.Guests
+            var query = _context.Guests
                 .Include(g => g.Bookings)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                searchString = searchString.Trim();
+
+                query = query.Where(g =>
+                    g.FirstName.Contains(searchString) ||
+                    g.LastName.Contains(searchString) ||
+                    g.Email.Contains(searchString) ||
+                    g.PhoneNumber.Contains(searchString));
+            }
+
+            int totalItems = await query.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                totalItems / (double)PageSize);
+
+            totalPages = Math.Max(totalPages, 1);
+
+            pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+
+            var guests = await query
                 .OrderBy(g => g.LastName)
                 .ThenBy(g => g.FirstName)
+                .Skip((pageNumber - 1) * PageSize)
+                .Take(PageSize)
                 .ToListAsync();
+
+            ViewBag.SearchString = searchString ?? "";
+            ViewBag.CurrentPage = pageNumber;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = totalItems;
 
             return View(guests);
         }

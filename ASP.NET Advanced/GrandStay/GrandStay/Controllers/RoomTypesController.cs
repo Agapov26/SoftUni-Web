@@ -8,18 +8,50 @@ namespace GrandStay.Controllers
     public class RoomTypesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private const int PageSize = 10;
 
         public RoomTypesController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchString,
+            int pageNumber = 1)
         {
-            var roomTypes = await _context.RoomTypes
+            var query = _context.RoomTypes
                 .Include(rt => rt.Rooms)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                searchString = searchString.Trim();
+
+                query = query.Where(rt =>
+                    rt.Name.Contains(searchString) ||
+                    (rt.Description != null &&
+                     rt.Description.Contains(searchString)));
+            }
+
+            int totalItems = await query.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                totalItems / (double)PageSize);
+
+            totalPages = Math.Max(totalPages, 1);
+
+            pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+
+            var roomTypes = await query
                 .OrderBy(rt => rt.Name)
+                .Skip((pageNumber - 1) * PageSize)
+                .Take(PageSize)
                 .ToListAsync();
+
+            ViewBag.SearchString = searchString ?? "";
+            ViewBag.CurrentPage = pageNumber;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = totalItems;
 
             return View(roomTypes);
         }
