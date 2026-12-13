@@ -9,18 +9,83 @@ namespace GrandStay.Controllers
     public class RoomsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private const int PageSize = 10;
 
         public RoomsController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchString,
+            int? roomTypeId,
+            bool? isActive,
+            int pageNumber = 1)
         {
-            var rooms = await _context.Rooms
+            var query = _context.Rooms
                 .Include(r => r.RoomType)
-                .OrderBy(r => r.RoomNumber)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                searchString = searchString.Trim();
+
+                query = query.Where(r =>
+                    r.RoomNumber.Contains(searchString) ||
+                    r.Description.Contains(searchString));
+            }
+
+            if (roomTypeId.HasValue)
+            {
+                query = query.Where(r =>
+                    r.RoomTypeId == roomTypeId.Value);
+            }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(r =>
+                    r.IsActive == isActive.Value);
+            }
+
+            ViewBag.TotalRooms = await _context.Rooms.CountAsync();
+            ViewBag.ActiveRooms = await _context.Rooms
+                .CountAsync(r => r.IsActive);
+            ViewBag.InactiveRooms = await _context.Rooms
+                .CountAsync(r => !r.IsActive);
+
+            var roomTypes = await _context.RoomTypes
+                .OrderBy(rt => rt.Name)
                 .ToListAsync();
+
+            ViewBag.RoomTypes = new SelectList(
+                roomTypes,
+                "Id",
+                "Name",
+                roomTypeId);
+
+            ViewBag.SearchString = searchString;
+            ViewBag.SelectedRoomType = roomTypeId;
+            ViewBag.SelectedIsActive = isActive?.ToString() ?? "";
+
+            var totalItems = await query.CountAsync();
+
+            var totalPages = (int)Math.Ceiling(
+                totalItems / (double)PageSize);
+
+            totalPages = Math.Max(totalPages, 1);
+
+            pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+
+            var rooms = await query
+                .OrderBy(r => r.RoomNumber)
+                .Skip((pageNumber - 1) * PageSize)
+                .Take(PageSize)
+                .ToListAsync();
+
+            ViewBag.CurrentPage = pageNumber;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = totalItems;
+            ViewBag.PageSize = PageSize;
 
             return View(rooms);
         }

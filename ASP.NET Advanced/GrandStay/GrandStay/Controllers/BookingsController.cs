@@ -9,16 +9,69 @@ namespace GrandStay.Controllers
     {
         private readonly IBookingService _bookingService;
 
+        private const int PageSize = 10;
+
         public BookingsController(IBookingService bookingService)
         {
             _bookingService = bookingService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            string? searchString,
+            BookingStatus? status,
+            int? roomId,
+            int pageNumber = 1)
         {
-            var bookings = await _bookingService.GetAllAsync();
+            pageNumber = Math.Max(pageNumber, 1);
 
-            return View(bookings);
+            var result = await _bookingService.GetFilteredAsync(
+                searchString,
+                status,
+                roomId,
+                pageNumber,
+                PageSize);
+
+            int totalPages = (int)Math.Ceiling(
+                result.TotalCount / (double)PageSize);
+
+            totalPages = Math.Max(totalPages, 1);
+            pageNumber = Math.Min(pageNumber, totalPages);
+
+            if (pageNumber != Math.Max(1, pageNumber))
+            {
+                pageNumber = 1;
+            }
+
+            if (result.Bookings.Count == 0 &&
+                result.TotalCount > 0)
+            {
+                pageNumber = totalPages;
+
+                result = await _bookingService.GetFilteredAsync(
+                    searchString,
+                    status,
+                    roomId,
+                    pageNumber,
+                    PageSize);
+            }
+
+            var rooms = await _bookingService.GetAllRoomsForFilterAsync();
+
+            ViewBag.Rooms = new SelectList(
+                rooms,
+                "Id",
+                "RoomNumber",
+                roomId);
+
+            ViewBag.SearchString = searchString ?? "";
+            ViewBag.SelectedStatus = status?.ToString() ?? "";
+            ViewBag.SelectedRoomId = roomId?.ToString() ?? "";
+
+            ViewBag.CurrentPage = pageNumber;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = result.TotalCount;
+
+            return View(result.Bookings);
         }
 
         public async Task<IActionResult> Details(int? id)
@@ -38,7 +91,6 @@ namespace GrandStay.Controllers
             return View(booking);
         }
 
-        // GET: Bookings/Create
         public async Task<IActionResult> Create()
         {
             await PopulateDropdownsAsync();
@@ -78,7 +130,6 @@ namespace GrandStay.Controllers
             return View(booking);
         }
 
-        // GET: Bookings/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -149,7 +200,6 @@ namespace GrandStay.Controllers
             return View(updatedBooking);
         }
 
-        // GET: Bookings/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)

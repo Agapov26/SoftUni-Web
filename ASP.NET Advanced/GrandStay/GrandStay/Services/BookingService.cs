@@ -52,6 +52,60 @@ namespace GrandStay.Services
                 .ToListAsync();
         }
 
+        public async Task<List<Room>> GetAllRoomsForFilterAsync()
+        {
+            return await _context.Rooms
+                .OrderBy(r => r.RoomNumber)
+                .ToListAsync();
+        }
+
+        public async Task<(List<Booking> Bookings, int TotalCount)> GetFilteredAsync(
+            string? searchString,
+            BookingStatus? status,
+            int? roomId,
+            int pageNumber,
+            int pageSize)
+        {
+            var query = _context.Bookings
+                .Include(b => b.Guest)
+                .Include(b => b.Room)
+                    .ThenInclude(r => r.RoomType)
+                .AsQueryable();
+
+            // Search by guest name, surname or email.
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                searchString = searchString.Trim();
+
+                query = query.Where(b =>
+                    b.Guest.FirstName.Contains(searchString) ||
+                    b.Guest.LastName.Contains(searchString) ||
+                    b.Guest.Email.Contains(searchString));
+            }
+
+            // Filter by booking status.
+            if (status.HasValue)
+            {
+                query = query.Where(b => b.Status == status.Value);
+            }
+
+            // Filter by room.
+            if (roomId.HasValue)
+            {
+                query = query.Where(b => b.RoomId == roomId.Value);
+            }
+
+            int totalCount = await query.CountAsync();
+
+            var bookings = await query
+                .OrderByDescending(b => b.CreatedAt)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (bookings, totalCount);
+        }
+
         public async Task<(bool Success, string? Error)> CreateAsync(
             Booking booking)
         {

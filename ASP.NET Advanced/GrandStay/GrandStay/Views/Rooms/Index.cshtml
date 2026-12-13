@@ -2,6 +2,20 @@
 
 @{
     ViewData["Title"] = "Rooms";
+
+    var rooms = Model?.ToList() ?? new List<GrandStay.Models.Room>();
+
+    int totalRooms = ViewBag.TotalRooms;
+    int activeRooms = ViewBag.ActiveRooms;
+    int inactiveRooms = ViewBag.InactiveRooms;
+
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalItems = ViewBag.TotalItems;
+
+    string searchString = ViewBag.SearchString ?? "";
+    string selectedRoomType = ViewBag.SelectedRoomType?.ToString() ?? "";
+    string selectedIsActive = ViewBag.SelectedIsActive ?? "";
 }
 
 <div class="container-fluid rooms-page py-4">
@@ -36,19 +50,14 @@
         </div>
     }
 
-    @{
-        var rooms = Model?.ToList() ?? new List<GrandStay.Models.Room>();
-        var activeRooms = rooms.Count(r => r.IsActive);
-        var inactiveRooms = rooms.Count - activeRooms;
-    }
-
+    <!-- Room statistics -->
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="card rooms-stat-card h-100">
                 <div class="card-body d-flex justify-content-between align-items-center">
                     <div>
                         <p class="text-muted small mb-1">Total Rooms</p>
-                        <h2 class="mb-0 fw-semibold">@rooms.Count</h2>
+                        <h2 class="mb-0 fw-semibold">@totalRooms</h2>
                     </div>
                     <div class="rooms-stat-icon">
                         <i class="bi bi-door-open"></i>
@@ -86,23 +95,103 @@
         </div>
     </div>
 
+    <!-- Search and filters -->
+    <div class="card rooms-table-card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-4 col-md-6">
+                        <label for="searchString" class="form-label fw-semibold">
+                            Search rooms
+                        </label>
+                        <input type="text"
+                               id="searchString"
+                               name="searchString"
+                               value="@searchString"
+                               class="form-control"
+                               placeholder="Room number or description..." />
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="roomTypeId" class="form-label fw-semibold">
+                            Room type
+                        </label>
+                        <select id="roomTypeId"
+                                name="roomTypeId"
+                                class="form-select">
+                            <option value="">All room types</option>
+
+                            @foreach (var type in (SelectList)ViewBag.RoomTypes)
+                            {
+                                <option value="@type.Value"
+                                        selected="@(type.Value == selectedRoomType)">
+                                    @type.Text
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="isActive" class="form-label fw-semibold">
+                            Status
+                        </label>
+                        <select id="isActive"
+                                name="isActive"
+                                class="form-select">
+                            <option value="" selected="@(selectedIsActive == "")">
+                                All statuses
+                            </option>
+                            <option value="true" selected="@(selectedIsActive == "True")">
+                                Active
+                            </option>
+                            <option value="false" selected="@(selectedIsActive == "False")">
+                                Inactive
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary"
+                           title="Clear filters">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Room inventory -->
     <div class="card rooms-table-card">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
                 <h5 class="mb-1">Room Inventory</h5>
                 <p class="text-muted small mb-0">All rooms registered in GrandStay</p>
             </div>
-            <span class="rooms-count">@rooms.Count rooms</span>
+
+            <span class="rooms-count">
+                @totalItems matching rooms
+            </span>
         </div>
 
         @if (!rooms.Any())
         {
             <div class="text-center py-5">
                 <i class="bi bi-building rooms-empty-icon"></i>
-                <h5 class="mt-3">No rooms yet</h5>
-                <p class="text-muted">Start building your room inventory by adding your first room.</p>
-                <a asp-action="Create" class="btn btn-primary rooms-add-btn">
-                    <i class="bi bi-plus-lg me-2"></i> Add First Room
+                <h5 class="mt-3">No rooms found</h5>
+                <p class="text-muted">
+                    No rooms match your current search or filters.
+                </p>
+
+                <a asp-action="Index" class="btn btn-outline-primary">
+                    Clear filters
                 </a>
             </div>
         }
@@ -119,8 +208,9 @@
                             <th class="text-end">ACTIONS</th>
                         </tr>
                     </thead>
+
                     <tbody>
-                        @foreach (var item in rooms.OrderBy(r => r.RoomNumber))
+                        @foreach (var item in rooms)
                         {
                             <tr>
                                 <td>
@@ -128,6 +218,7 @@
                                         <div class="room-number-icon">
                                             <i class="bi bi-door-closed"></i>
                                         </div>
+
                                         <div>
                                             <span class="fw-semibold">Room @item.RoomNumber</span>
                                             <small class="d-block text-muted">ID: @item.Id</small>
@@ -168,6 +259,7 @@
 
                                 <td>
                                     <div class="d-flex justify-content-end gap-2 flex-wrap">
+
                                         <a asp-controller="RoomAmenities"
                                            asp-action="Manage"
                                            asp-route-id="@item.Id"
@@ -196,12 +288,71 @@
                                            title="Delete room">
                                             <i class="bi bi-trash"></i>
                                         </a>
+
                                     </div>
                                 </td>
                             </tr>
                         }
                     </tbody>
                 </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <span class="text-muted small">
+                    Showing
+                    @(totalItems == 0 ? 0 : (currentPage - 1) * 10 + 1)
+                    to
+                    @(Math.Min(currentPage * 10, totalItems))
+                    of @totalItems rooms
+                </span>
+
+                @if (totalPages > 1)
+                {
+                    <nav aria-label="Room pages">
+                        <ul class="pagination pagination-sm mb-0">
+
+                            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchString="@searchString"
+                                   asp-route-roomTypeId="@selectedRoomType"
+                                   asp-route-isActive="@selectedIsActive"
+                                   asp-route-pageNumber="@(currentPage - 1)">
+                                    Previous
+                                </a>
+                            </li>
+
+                            @for (int pageNumberIndex = 1; pageNumberIndex <= totalPages; pageNumberIndex++)
+                            {
+                                <li class="page-item @(pageNumberIndex == currentPage ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-searchString="@searchString"
+                                       asp-route-roomTypeId="@selectedRoomType"
+                                       asp-route-isActive="@selectedIsActive"
+                                       asp-route-pageNumber="@pageNumberIndex">
+                                        @pageNumberIndex
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-searchString="@searchString"
+                                   asp-route-roomTypeId="@selectedRoomType"
+                                   asp-route-isActive="@selectedIsActive"
+                                   asp-route-pageNumber="@(currentPage + 1)">
+                                    Next
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                }
+
             </div>
         }
     </div>
