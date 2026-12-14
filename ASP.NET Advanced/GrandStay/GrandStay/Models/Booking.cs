@@ -2,9 +2,8 @@
 
 namespace GrandStay.Models
 {
-    public class Booking
+    public class Booking : IValidatableObject
     {
-
         public int Id { get; set; }
 
         [Required]
@@ -32,6 +31,17 @@ namespace GrandStay.Models
         public BookingStatus Status { get; set; } = BookingStatus.Pending;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public IEnumerable<ValidationResult> Validate(
+            ValidationContext validationContext)
+        {
+            if (CheckOut.Date <= CheckIn.Date)
+            {
+                yield return new ValidationResult(
+                    "Check-out date must be after check-in date.",
+                    new[] { nameof(CheckOut) });
+            }
+        }
     }
 
     public enum BookingStatus
@@ -41,6 +51,4 @@ namespace GrandStay.Models
         Cancelled,
         Completed
     }
-
 }
-
