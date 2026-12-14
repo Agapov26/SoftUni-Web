@@ -9,6 +9,9 @@ namespace GrandStay.Services
     {
         private readonly ApplicationDbContext _context;
 
+        private const int DefaultPageSize = 10;
+        private const int MaximumPageSize = 100;
+
         public BookingService(ApplicationDbContext context)
         {
             _context = context;
@@ -17,6 +20,7 @@ namespace GrandStay.Services
         public async Task<List<Booking>> GetAllAsync()
         {
             return await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.Guest)
                 .Include(b => b.Room)
                     .ThenInclude(r => r.RoomType)
@@ -26,7 +30,13 @@ namespace GrandStay.Services
 
         public async Task<Booking?> GetByIdAsync(int id)
         {
+            if (id <= 0)
+            {
+                return null;
+            }
+
             return await _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.Guest)
                 .Include(b => b.Room)
                     .ThenInclude(r => r.RoomType)
@@ -36,6 +46,7 @@ namespace GrandStay.Services
         public async Task<List<Guest>> GetGuestsForDropdownAsync()
         {
             return await _context.Guests
+                .AsNoTracking()
                 .OrderBy(g => g.LastName)
                 .ThenBy(g => g.FirstName)
                 .ToListAsync();
@@ -45,6 +56,7 @@ namespace GrandStay.Services
             int? selectedRoom = null)
         {
             return await _context.Rooms
+                .AsNoTracking()
                 .Where(r => r.IsActive ||
                             (selectedRoom.HasValue &&
                              r.Id == selectedRoom.Value))
@@ -55,6 +67,7 @@ namespace GrandStay.Services
         public async Task<List<Room>> GetAllRoomsForFilterAsync()
         {
             return await _context.Rooms
+                .AsNoTracking()
                 .OrderBy(r => r.RoomNumber)
                 .ToListAsync();
         }
@@ -66,13 +79,20 @@ namespace GrandStay.Services
             int pageNumber,
             int pageSize)
         {
+            pageNumber = Math.Max(pageNumber, 1);
+
+            pageSize = Math.Clamp(
+                pageSize,
+                1,
+                MaximumPageSize);
+
             var query = _context.Bookings
+                .AsNoTracking()
                 .Include(b => b.Guest)
                 .Include(b => b.Room)
                     .ThenInclude(r => r.RoomType)
                 .AsQueryable();
 
-            // Search by guest name, surname or email.
             if (!string.IsNullOrWhiteSpace(searchString))
             {
                 searchString = searchString.Trim();
@@ -83,22 +103,27 @@ namespace GrandStay.Services
                     b.Guest.Email.Contains(searchString));
             }
 
-            // Filter by booking status.
             if (status.HasValue)
             {
                 query = query.Where(b => b.Status == status.Value);
             }
 
-            // Filter by room.
-            if (roomId.HasValue)
+            if (roomId.HasValue && roomId.Value > 0)
             {
                 query = query.Where(b => b.RoomId == roomId.Value);
             }
 
             int totalCount = await query.CountAsync();
 
+            int totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling(totalCount / (double)pageSize));
+
+            pageNumber = Math.Min(pageNumber, totalPages);
+
             var bookings = await query
                 .OrderByDescending(b => b.CreatedAt)
+                .ThenByDescending(b => b.Id)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
@@ -109,6 +134,11 @@ namespace GrandStay.Services
         public async Task<(bool Success, string? Error)> CreateAsync(
             Booking booking)
         {
+            if (booking == null)
+            {
+                return (false, "Invalid booking data.");
+            }
+
             booking.CheckIn = booking.CheckIn.Date;
             booking.CheckOut = booking.CheckOut.Date;
 
@@ -116,6 +146,16 @@ namespace GrandStay.Services
             {
                 return (false,
                     "Check-out date must be after check-in date.");
+            }
+
+            if (booking.GuestId <= 0)
+            {
+                return (false, "Please select a valid guest.");
+            }
+
+            if (booking.RoomId <= 0)
+            {
+                return (false, "Please select a valid room.");
             }
 
             var guestExists = await _context.Guests
@@ -140,7 +180,12 @@ namespace GrandStay.Services
                 return (false, "The selected room is not active.");
             }
 
-            var hasOverlap = await _context.Bookings.AnyAsync(b =>
+            if (room.RoomType == null)
+            {
+                return (false, "The selected room has no valid room type.");
+            }
+
+            bool hasOverlap = await _context.Bookings.AnyAsync(b =>
                 b.RoomId == booking.RoomId &&
                 b.Status != BookingStatus.Cancelled &&
                 b.CheckIn < booking.CheckOut &&
@@ -155,6 +200,8 @@ namespace GrandStay.Services
             int nights = (booking.CheckOut - booking.CheckIn).Days;
 
             booking.TotalPrice = room.RoomType.BasePrice * nights;
+
+            // New bookings always start with Pending status.
             booking.Status = BookingStatus.Pending;
             booking.CreatedAt = DateTime.UtcNow;
 
@@ -169,9 +216,21 @@ namespace GrandStay.Services
             int id,
             Booking updatedBooking)
         {
-            if (id != updatedBooking.Id)
+            if (updatedBooking == null)
+            {
+                return (false, "Invalid booking data.");
+            }
+
+            if (id <= 0 || id != updatedBooking.Id)
             {
                 return (false, "Booking ID mismatch.");
+            }
+
+            if (!Enum.IsDefined(
+                    typeof(BookingStatus),
+                    updatedBooking.Status))
+            {
+                return (false, "The selected booking status is invalid.");
             }
 
             var booking = await _context.Bookings
@@ -191,6 +250,16 @@ namespace GrandStay.Services
                     "Check-out date must be after check-in date.");
             }
 
+            if (updatedBooking.GuestId <= 0)
+            {
+                return (false, "Please select a valid guest.");
+            }
+
+            if (updatedBooking.RoomId <= 0)
+            {
+                return (false, "Please select a valid room.");
+            }
+
             var guestExists = await _context.Guests
                 .AnyAsync(g => g.Id == updatedBooking.GuestId);
 
@@ -208,6 +277,11 @@ namespace GrandStay.Services
                 return (false, "The selected room does not exist.");
             }
 
+            if (room.RoomType == null)
+            {
+                return (false, "The selected room has no valid room type.");
+            }
+
             if (updatedBooking.Status != BookingStatus.Cancelled)
             {
                 if (!room.IsActive)
@@ -215,7 +289,7 @@ namespace GrandStay.Services
                     return (false, "The selected room is not active.");
                 }
 
-                var hasOverlap = await _context.Bookings.AnyAsync(b =>
+                bool hasOverlap = await _context.Bookings.AnyAsync(b =>
                     b.Id != id &&
                     b.RoomId == updatedBooking.RoomId &&
                     b.Status != BookingStatus.Cancelled &&
@@ -237,6 +311,8 @@ namespace GrandStay.Services
             booking.CheckIn = updatedBooking.CheckIn;
             booking.CheckOut = updatedBooking.CheckOut;
             booking.Status = updatedBooking.Status;
+
+            // Price is always calculated on the server.
             booking.TotalPrice = room.RoomType.BasePrice * nights;
 
             await _context.SaveChangesAsync();
@@ -246,6 +322,11 @@ namespace GrandStay.Services
 
         public async Task<bool> DeleteAsync(int id)
         {
+            if (id <= 0)
+            {
+                return false;
+            }
+
             var booking = await _context.Bookings
                 .FirstOrDefaultAsync(b => b.Id == id);
 
