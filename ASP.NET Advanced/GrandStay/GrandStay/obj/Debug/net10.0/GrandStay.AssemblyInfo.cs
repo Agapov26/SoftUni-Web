@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GrandStay")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+066f10950ec4deacdbeb5cfc991724833deaeab5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+70fc3ac32e73e8700e1d0fbdae7105fea49cf9da")]
 [assembly: System.Reflection.AssemblyProductAttribute("GrandStay")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GrandStay")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

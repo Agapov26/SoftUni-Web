@@ -24,6 +24,17 @@ namespace GrandStay.Controllers
         {
             pageNumber = Math.Max(pageNumber, 1);
 
+            if (status.HasValue &&
+                !Enum.IsDefined(typeof(BookingStatus), status.Value))
+            {
+                status = null;
+            }
+
+            if (roomId.HasValue && roomId.Value <= 0)
+            {
+                roomId = null;
+            }
+
             var result = await _bookingService.GetFilteredAsync(
                 searchString,
                 status,
@@ -36,11 +47,6 @@ namespace GrandStay.Controllers
 
             totalPages = Math.Max(totalPages, 1);
             pageNumber = Math.Min(pageNumber, totalPages);
-
-            if (pageNumber != Math.Max(1, pageNumber))
-            {
-                pageNumber = 1;
-            }
 
             if (result.Bookings.Count == 0 &&
                 result.TotalCount > 0)
@@ -76,7 +82,7 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
@@ -120,7 +126,9 @@ namespace GrandStay.Controllers
                     return RedirectToAction(nameof(Index));
                 }
 
-                ModelState.AddModelError(string.Empty, result.Error!);
+                ModelState.AddModelError(
+                    string.Empty,
+                    result.Error ?? "The booking could not be created.");
             }
 
             await PopulateDropdownsAsync(
@@ -132,7 +140,7 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
@@ -159,7 +167,7 @@ namespace GrandStay.Controllers
             [Bind("Id,GuestId,RoomId,CheckIn,CheckOut,Status")]
             Booking updatedBooking)
         {
-            if (id != updatedBooking.Id)
+            if (id <= 0 || id != updatedBooking.Id)
             {
                 return NotFound();
             }
@@ -189,7 +197,9 @@ namespace GrandStay.Controllers
                     return RedirectToAction(nameof(Index));
                 }
 
-                ModelState.AddModelError(string.Empty, result.Error!);
+                ModelState.AddModelError(
+                    string.Empty,
+                    result.Error ?? "The booking could not be updated.");
             }
 
             await PopulateDropdownsAsync(
@@ -202,7 +212,7 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
@@ -221,6 +231,11 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
             bool deleted = await _bookingService.DeleteAsync(id);
 
             if (!deleted)
