@@ -14,7 +14,8 @@
         <div class="card-body">
             <form asp-action="Edit" method="post">
 
-                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
 
                 <input type="hidden" asp-for="Id" />
 
@@ -64,6 +65,7 @@
                 <div class="alert alert-info">
                     <strong>Current total:</strong>
                     @Model.TotalPrice.ToString("N2") BGN
+
                     <p class="small mb-0 mt-1">
                         The total price will be recalculated automatically when you save.
                     </p>
