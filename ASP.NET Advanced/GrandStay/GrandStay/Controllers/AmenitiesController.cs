@@ -8,6 +8,7 @@ namespace GrandStay.Controllers
     public class AmenitiesController : Controller
     {
         private readonly ApplicationDbContext _context;
+
         private const int PageSize = 10;
 
         public AmenitiesController(ApplicationDbContext context)
@@ -19,7 +20,10 @@ namespace GrandStay.Controllers
             string? searchString,
             int pageNumber = 1)
         {
+            pageNumber = Math.Max(pageNumber, 1);
+
             var query = _context.Amenities
+                .AsNoTracking()
                 .Include(a => a.RoomAmenities)
                 .AsQueryable();
 
@@ -44,6 +48,7 @@ namespace GrandStay.Controllers
 
             var amenities = await query
                 .OrderBy(a => a.Name)
+                .ThenBy(a => a.Id)
                 .Skip((pageNumber - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
@@ -58,14 +63,15 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
             var amenity = await _context.Amenities
+                .AsNoTracking()
                 .Include(a => a.RoomAmenities)
-                .FirstOrDefaultAsync(a => a.Id == id);
+                .FirstOrDefaultAsync(a => a.Id == id.Value);
 
             if (amenity == null)
             {
@@ -83,14 +89,32 @@ namespace GrandStay.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Name,Description")] Amenity amenity)
+            [Bind("Name,Description")]
+            Amenity amenity)
         {
+            amenity.Name = amenity.Name?.Trim() ?? "";
+
+            if (!string.IsNullOrWhiteSpace(amenity.Name))
+            {
+                bool nameExists = await _context.Amenities
+                    .AnyAsync(a => a.Name == amenity.Name);
+
+                if (nameExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(Amenity.Name),
+                        "An amenity with this name already exists.");
+                }
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(amenity);
+                _context.Amenities.Add(amenity);
+
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = "Amenity created successfully.";
+                TempData["SuccessMessage"] =
+                    "Amenity created successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -100,12 +124,12 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
-            var amenity = await _context.Amenities.FindAsync(id);
+            var amenity = await _context.Amenities.FindAsync(id.Value);
 
             if (amenity == null)
             {
@@ -119,48 +143,78 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Name,Description")] Amenity amenity)
+            [Bind("Id,Name,Description")]
+            Amenity updatedAmenity)
         {
-            if (id != amenity.Id)
+            if (id <= 0 || id != updatedAmenity.Id)
             {
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            updatedAmenity.Name =
+                updatedAmenity.Name?.Trim() ?? "";
+
+            var existingAmenity = await _context.Amenities.FindAsync(id);
+
+            if (existingAmenity == null)
             {
-                try
-                {
-                    _context.Update(amenity);
-                    await _context.SaveChangesAsync();
+                return NotFound();
+            }
 
-                    TempData["SuccessMessage"] = "Amenity updated successfully.";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!AmenityExists(amenity.Id))
-                    {
-                        return NotFound();
-                    }
+            if (!string.IsNullOrWhiteSpace(updatedAmenity.Name))
+            {
+                bool nameExists = await _context.Amenities
+                    .AnyAsync(a =>
+                        a.Name == updatedAmenity.Name &&
+                        a.Id != id);
 
-                    throw;
+                if (nameExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(Amenity.Name),
+                        "An amenity with this name already exists.");
                 }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(updatedAmenity);
+            }
+
+            existingAmenity.Name = updatedAmenity.Name;
+            existingAmenity.Description = updatedAmenity.Description;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] =
+                    "Amenity updated successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await AmenityExistsAsync(id))
+                {
+                    return NotFound();
+                }
 
-            return View(amenity);
+                throw;
+            }
         }
 
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
             var amenity = await _context.Amenities
+                .AsNoTracking()
                 .Include(a => a.RoomAmenities)
-                .FirstOrDefaultAsync(a => a.Id == id);
+                .FirstOrDefaultAsync(a => a.Id == id.Value);
 
             if (amenity == null)
             {
@@ -174,6 +228,11 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
             var amenity = await _context.Amenities
                 .Include(a => a.RoomAmenities)
                 .FirstOrDefaultAsync(a => a.Id == id);
@@ -192,16 +251,19 @@ namespace GrandStay.Controllers
             }
 
             _context.Amenities.Remove(amenity);
+
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Amenity deleted successfully.";
+            TempData["SuccessMessage"] =
+                "Amenity deleted successfully.";
 
             return RedirectToAction(nameof(Index));
         }
 
-        private bool AmenityExists(int id)
+        private async Task<bool> AmenityExistsAsync(int id)
         {
-            return _context.Amenities.Any(e => e.Id == id);
+            return await _context.Amenities
+                .AnyAsync(a => a.Id == id);
         }
     }
 }

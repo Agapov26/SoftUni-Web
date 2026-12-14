@@ -8,6 +8,7 @@ namespace GrandStay.Controllers
     public class RoomTypesController : Controller
     {
         private readonly ApplicationDbContext _context;
+
         private const int PageSize = 10;
 
         public RoomTypesController(ApplicationDbContext context)
@@ -19,7 +20,10 @@ namespace GrandStay.Controllers
             string? searchString,
             int pageNumber = 1)
         {
+            pageNumber = Math.Max(pageNumber, 1);
+
             var query = _context.RoomTypes
+                .AsNoTracking()
                 .Include(rt => rt.Rooms)
                 .AsQueryable();
 
@@ -44,6 +48,7 @@ namespace GrandStay.Controllers
 
             var roomTypes = await query
                 .OrderBy(rt => rt.Name)
+                .ThenBy(rt => rt.Id)
                 .Skip((pageNumber - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
@@ -58,14 +63,15 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
             var roomType = await _context.RoomTypes
+                .AsNoTracking()
                 .Include(rt => rt.Rooms)
-                .FirstOrDefaultAsync(rt => rt.Id == id);
+                .FirstOrDefaultAsync(rt => rt.Id == id.Value);
 
             if (roomType == null)
             {
@@ -83,14 +89,32 @@ namespace GrandStay.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Name,Description,BasePrice,MaxOccupancy")] RoomType roomType)
+            [Bind("Name,Description,BasePrice,MaxOccupancy")]
+            RoomType roomType)
         {
+            roomType.Name = roomType.Name?.Trim() ?? "";
+
+            if (!string.IsNullOrWhiteSpace(roomType.Name))
+            {
+                bool nameExists = await _context.RoomTypes
+                    .AnyAsync(rt => rt.Name == roomType.Name);
+
+                if (nameExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(RoomType.Name),
+                        "A room type with this name already exists.");
+                }
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(roomType);
+                _context.RoomTypes.Add(roomType);
+
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = "Room type created successfully.";
+                TempData["SuccessMessage"] =
+                    "Room type created successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -100,12 +124,12 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
-            var roomType = await _context.RoomTypes.FindAsync(id);
+            var roomType = await _context.RoomTypes.FindAsync(id.Value);
 
             if (roomType == null)
             {
@@ -119,48 +143,80 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,Name,Description,BasePrice,MaxOccupancy")] RoomType roomType)
+            [Bind("Id,Name,Description,BasePrice,MaxOccupancy")]
+            RoomType updatedRoomType)
         {
-            if (id != roomType.Id)
+            if (id <= 0 || id != updatedRoomType.Id)
             {
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            updatedRoomType.Name =
+                updatedRoomType.Name?.Trim() ?? "";
+
+            var existingRoomType = await _context.RoomTypes.FindAsync(id);
+
+            if (existingRoomType == null)
             {
-                try
-                {
-                    _context.Update(roomType);
-                    await _context.SaveChangesAsync();
+                return NotFound();
+            }
 
-                    TempData["SuccessMessage"] = "Room type updated successfully.";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!RoomTypeExists(roomType.Id))
-                    {
-                        return NotFound();
-                    }
+            if (!string.IsNullOrWhiteSpace(updatedRoomType.Name))
+            {
+                bool nameExists = await _context.RoomTypes
+                    .AnyAsync(rt =>
+                        rt.Name == updatedRoomType.Name &&
+                        rt.Id != id);
 
-                    throw;
+                if (nameExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(RoomType.Name),
+                        "A room type with this name already exists.");
                 }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(updatedRoomType);
+            }
+
+            existingRoomType.Name = updatedRoomType.Name;
+            existingRoomType.Description = updatedRoomType.Description;
+            existingRoomType.BasePrice = updatedRoomType.BasePrice;
+            existingRoomType.MaxOccupancy = updatedRoomType.MaxOccupancy;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] =
+                    "Room type updated successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await RoomTypeExistsAsync(id))
+                {
+                    return NotFound();
+                }
 
-            return View(roomType);
+                throw;
+            }
         }
 
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
             var roomType = await _context.RoomTypes
+                .AsNoTracking()
                 .Include(rt => rt.Rooms)
-                .FirstOrDefaultAsync(rt => rt.Id == id);
+                .FirstOrDefaultAsync(rt => rt.Id == id.Value);
 
             if (roomType == null)
             {
@@ -174,6 +230,11 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
             var roomType = await _context.RoomTypes
                 .Include(rt => rt.Rooms)
                 .FirstOrDefaultAsync(rt => rt.Id == id);
@@ -192,16 +253,19 @@ namespace GrandStay.Controllers
             }
 
             _context.RoomTypes.Remove(roomType);
+
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Room type deleted successfully.";
+            TempData["SuccessMessage"] =
+                "Room type deleted successfully.";
 
             return RedirectToAction(nameof(Index));
         }
 
-        private bool RoomTypeExists(int id)
+        private async Task<bool> RoomTypeExistsAsync(int id)
         {
-            return _context.RoomTypes.Any(e => e.Id == id);
+            return await _context.RoomTypes
+                .AnyAsync(rt => rt.Id == id);
         }
     }
 }

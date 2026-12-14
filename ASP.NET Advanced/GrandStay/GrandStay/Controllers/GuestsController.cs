@@ -8,6 +8,7 @@ namespace GrandStay.Controllers
     public class GuestsController : Controller
     {
         private readonly ApplicationDbContext _context;
+
         private const int PageSize = 10;
 
         public GuestsController(ApplicationDbContext context)
@@ -19,7 +20,10 @@ namespace GrandStay.Controllers
             string? searchString,
             int pageNumber = 1)
         {
+            pageNumber = Math.Max(pageNumber, 1);
+
             var query = _context.Guests
+                .AsNoTracking()
                 .Include(g => g.Bookings)
                 .AsQueryable();
 
@@ -31,7 +35,8 @@ namespace GrandStay.Controllers
                     g.FirstName.Contains(searchString) ||
                     g.LastName.Contains(searchString) ||
                     g.Email.Contains(searchString) ||
-                    g.PhoneNumber.Contains(searchString));
+                    (g.PhoneNumber != null &&
+                     g.PhoneNumber.Contains(searchString)));
             }
 
             int totalItems = await query.CountAsync();
@@ -46,6 +51,7 @@ namespace GrandStay.Controllers
             var guests = await query
                 .OrderBy(g => g.LastName)
                 .ThenBy(g => g.FirstName)
+                .ThenBy(g => g.Id)
                 .Skip((pageNumber - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
@@ -60,14 +66,15 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
             var guest = await _context.Guests
+                .AsNoTracking()
                 .Include(g => g.Bookings)
-                .FirstOrDefaultAsync(g => g.Id == id);
+                .FirstOrDefaultAsync(g => g.Id == id.Value);
 
             if (guest == null)
             {
@@ -85,14 +92,35 @@ namespace GrandStay.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("FirstName,LastName,Email,PhoneNumber")] Guest guest)
+            [Bind("FirstName,LastName,Email,PhoneNumber")]
+            Guest guest)
         {
+            guest.FirstName = guest.FirstName?.Trim() ?? "";
+            guest.LastName = guest.LastName?.Trim() ?? "";
+            guest.Email = guest.Email?.Trim() ?? "";
+            guest.PhoneNumber = guest.PhoneNumber?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(guest.Email))
+            {
+                bool emailExists = await _context.Guests
+                    .AnyAsync(g => g.Email == guest.Email);
+
+                if (emailExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(Guest.Email),
+                        "A guest with this email address already exists.");
+                }
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(guest);
+                _context.Guests.Add(guest);
+
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] = "Guest created successfully.";
+                TempData["SuccessMessage"] =
+                    "Guest created successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
@@ -102,12 +130,13 @@ namespace GrandStay.Controllers
 
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
-            var guest = await _context.Guests.FindAsync(id);
+            var guest = await _context.Guests
+                .FindAsync(id.Value);
 
             if (guest == null)
             {
@@ -121,48 +150,89 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
-            [Bind("Id,FirstName,LastName,Email,PhoneNumber")] Guest guest)
+            [Bind("Id,FirstName,LastName,Email,PhoneNumber")]
+            Guest updatedGuest)
         {
-            if (id != guest.Id)
+            if (id <= 0 || id != updatedGuest.Id)
             {
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            updatedGuest.FirstName =
+                updatedGuest.FirstName?.Trim() ?? "";
+
+            updatedGuest.LastName =
+                updatedGuest.LastName?.Trim() ?? "";
+
+            updatedGuest.Email =
+                updatedGuest.Email?.Trim() ?? "";
+
+            updatedGuest.PhoneNumber =
+                updatedGuest.PhoneNumber?.Trim();
+
+            var existingGuest = await _context.Guests.FindAsync(id);
+
+            if (existingGuest == null)
             {
-                try
-                {
-                    _context.Update(guest);
-                    await _context.SaveChangesAsync();
+                return NotFound();
+            }
 
-                    TempData["SuccessMessage"] = "Guest updated successfully.";
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!GuestExists(guest.Id))
-                    {
-                        return NotFound();
-                    }
+            if (!string.IsNullOrWhiteSpace(updatedGuest.Email))
+            {
+                bool emailExists = await _context.Guests
+                    .AnyAsync(g =>
+                        g.Email == updatedGuest.Email &&
+                        g.Id != id);
 
-                    throw;
+                if (emailExists)
+                {
+                    ModelState.AddModelError(
+                        nameof(Guest.Email),
+                        "A guest with this email address already exists.");
                 }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(updatedGuest);
+            }
+
+            existingGuest.FirstName = updatedGuest.FirstName;
+            existingGuest.LastName = updatedGuest.LastName;
+            existingGuest.Email = updatedGuest.Email;
+            existingGuest.PhoneNumber = updatedGuest.PhoneNumber;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] =
+                    "Guest updated successfully.";
 
                 return RedirectToAction(nameof(Index));
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await GuestExistsAsync(id))
+                {
+                    return NotFound();
+                }
 
-            return View(guest);
+                throw;
+            }
         }
 
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
+            if (id == null || id.Value <= 0)
             {
                 return NotFound();
             }
 
             var guest = await _context.Guests
+                .AsNoTracking()
                 .Include(g => g.Bookings)
-                .FirstOrDefaultAsync(g => g.Id == id);
+                .FirstOrDefaultAsync(g => g.Id == id.Value);
 
             if (guest == null)
             {
@@ -176,6 +246,11 @@ namespace GrandStay.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
             var guest = await _context.Guests
                 .Include(g => g.Bookings)
                 .FirstOrDefaultAsync(g => g.Id == id);
@@ -194,16 +269,19 @@ namespace GrandStay.Controllers
             }
 
             _context.Guests.Remove(guest);
+
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Guest deleted successfully.";
+            TempData["SuccessMessage"] =
+                "Guest deleted successfully.";
 
             return RedirectToAction(nameof(Index));
         }
 
-        private bool GuestExists(int id)
+        private async Task<bool> GuestExistsAsync(int id)
         {
-            return _context.Guests.Any(e => e.Id == id);
+            return await _context.Guests
+                .AnyAsync(g => g.Id == id);
         }
     }
 }
