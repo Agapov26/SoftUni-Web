@@ -1,37 +1,12 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay\\areas\\admin\\views\\shared\\_adminlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{BABA5C6D-59C1-9F65-856B-1850E61D2ABE}|GrandStay\\GrandStay.csproj|solutionrelative:grandstay\\areas\\admin\\views\\shared\\_adminlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": [
-        {
-          "DockedWidth": 200,
-          "SelectedChildIndex": 0,
-          "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "_AdminLayout.cshtml",
-              "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Areas\\Admin\\Views\\Shared\\_AdminLayout.cshtml",
-              "RelativeDocumentMoniker": "GrandStay\\Areas\\Admin\\Views\\Shared\\_AdminLayout.cshtml",
-              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay\\Areas\\Admin\\Views\\Shared\\_AdminLayout.cshtml",
-              "RelativeToolTip": "GrandStay\\Areas\\Admin\\Views\\Shared\\_AdminLayout.cshtml",
-              "ViewState": "AgIAAFgAAAAAAAAAAAAswIIAAAAHAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-14T14:48:53.635Z",
-              "EditorCaption": ""
-            }
-          ]
-        }
-      ]
+      "DocumentGroups": []
     }
   ]
 }

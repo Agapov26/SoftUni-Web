@@ -1,5 +1,6 @@
 using GrandStay.Data;
 using GrandStay.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
@@ -29,12 +30,22 @@ namespace GrandStay.Controllers
             return View();
         }
 
+        [AllowAnonymous]
+        public IActionResult NotFound()
+        {
+            Response.StatusCode = 404;
+
+            return View("NotFound");
+        }
+
         [ResponseCache(
             Duration = 0,
             Location = ResponseCacheLocation.None,
             NoStore = true)]
         public IActionResult Error()
         {
+            Response.StatusCode = 500;
+
             return View(new ErrorViewModel
             {
                 RequestId = Activity.Current?.Id

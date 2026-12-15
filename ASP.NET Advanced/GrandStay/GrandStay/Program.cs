@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using GrandStay.Data;
 using GrandStay.Models;
 using GrandStay.Services;
@@ -129,6 +130,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseStatusCodePagesWithReExecute("/Home/NotFound");
 
 app.UseAuthentication();
 app.UseAuthorization();
