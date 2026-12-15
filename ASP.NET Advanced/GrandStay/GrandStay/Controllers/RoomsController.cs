@@ -1,5 +1,6 @@
 using GrandStay.Data;
 using GrandStay.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +18,7 @@ namespace GrandStay.Controllers
             _context = context;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index(
             string? searchString,
             int? roomTypeId,
@@ -103,6 +105,7 @@ namespace GrandStay.Controllers
             return View(rooms);
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null || id.Value <= 0)
@@ -123,6 +126,7 @@ namespace GrandStay.Controllers
             return View(room);
         }
 
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create()
         {
             await PopulateRoomTypesAsync();
@@ -132,6 +136,7 @@ namespace GrandStay.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create(
             [Bind("RoomNumber,Description,ImageUrl,RoomTypeId,IsActive")]
             Room room)
@@ -183,6 +188,7 @@ namespace GrandStay.Controllers
             return View(room);
         }
 
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null || id.Value <= 0)
@@ -204,6 +210,7 @@ namespace GrandStay.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,RoomNumber,Description,ImageUrl,RoomTypeId,IsActive")]
@@ -274,6 +281,7 @@ namespace GrandStay.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null || id.Value <= 0)
@@ -296,6 +304,7 @@ namespace GrandStay.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             if (id <= 0)

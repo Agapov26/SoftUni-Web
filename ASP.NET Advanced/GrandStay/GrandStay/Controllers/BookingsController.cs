@@ -1,10 +1,12 @@
 using GrandStay.Models;
 using GrandStay.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GrandStay.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class BookingsController : Controller
     {
         private readonly IBookingService _bookingService;

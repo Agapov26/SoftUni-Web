@@ -1,10 +1,12 @@
 using GrandStay.Data;
 using GrandStay.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GrandStay.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     public class GuestsController : Controller
     {
         private readonly ApplicationDbContext _context;

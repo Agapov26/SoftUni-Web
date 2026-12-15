@@ -1,5 +1,6 @@
 using GrandStay.Data;
 using GrandStay.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,7 @@ namespace GrandStay.Controllers
             _context = context;
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Index(
             string? searchString,
             int pageNumber = 1)
@@ -61,6 +63,7 @@ namespace GrandStay.Controllers
             return View(roomTypes);
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null || id.Value <= 0)
@@ -81,6 +84,7 @@ namespace GrandStay.Controllers
             return View(roomType);
         }
 
+        [Authorize(Roles = "Administrator")]
         public IActionResult Create()
         {
             return View();
@@ -88,6 +92,7 @@ namespace GrandStay.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create(
             [Bind("Name,Description,BasePrice,MaxOccupancy")]
             RoomType roomType)
@@ -122,6 +127,7 @@ namespace GrandStay.Controllers
             return View(roomType);
         }
 
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null || id.Value <= 0)
@@ -141,6 +147,7 @@ namespace GrandStay.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,Name,Description,BasePrice,MaxOccupancy")]
@@ -206,6 +213,7 @@ namespace GrandStay.Controllers
             }
         }
 
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null || id.Value <= 0)
@@ -228,6 +236,7 @@ namespace GrandStay.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             if (id <= 0)
