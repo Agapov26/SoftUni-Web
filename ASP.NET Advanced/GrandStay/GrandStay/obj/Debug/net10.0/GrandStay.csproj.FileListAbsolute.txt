@@ -689,7 +689,6 @@ C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debu
 C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\GrandStay.csproj.Up2Date
 C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\GrandStay.dll
 C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\refint\GrandStay.dll
