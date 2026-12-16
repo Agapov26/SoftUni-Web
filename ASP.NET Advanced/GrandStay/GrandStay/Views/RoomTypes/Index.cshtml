@@ -10,6 +10,8 @@
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
     int totalItems = ViewBag.TotalItems;
+
+    bool isAdministrator = User.IsInRole("Administrator");
 }
 
 <div class="container py-4">
@@ -22,9 +24,12 @@
             </p>
         </div>
 
-        <a asp-action="Create" class="btn btn-primary">
-            + Add Room Type
-        </a>
+        @if (isAdministrator)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                + Add Room Type
+            </a>
+        }
     </div>
 
     @if (TempData["SuccessMessage"] != null)
@@ -156,17 +161,20 @@
                                             Details
                                         </a>
 
-                                        <a asp-action="Edit"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-primary">
-                                            Edit
-                                        </a>
+                                        @if (isAdministrator)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary">
+                                                Edit
+                                            </a>
 
-                                        <a asp-action="Delete"
-                                           asp-route-id="@item.Id"
-                                           class="btn btn-sm btn-outline-danger">
-                                            Delete
-                                        </a>
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </a>
+                                        }
                                     </td>
                                 </tr>
                             }

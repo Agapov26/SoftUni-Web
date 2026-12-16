@@ -929,3 +929,4 @@ C:\Users\agapo\Desktop\softuni web advanced\GrandStay\GrandStay\obj\Debug\net10.
 C:\Users\agapo\Desktop\softuni web advanced\GrandStay\GrandStay\obj\Debug\net10.0\GrandStay.pdb
 C:\Users\agapo\Desktop\softuni web advanced\GrandStay\GrandStay\obj\Debug\net10.0\GrandStay.genruntimeconfig.cache
 C:\Users\agapo\Desktop\softuni web advanced\GrandStay\GrandStay\obj\Debug\net10.0\ref\GrandStay.dll
+C:\Users\agapo\Desktop\SoftUni-Web\ASP.NET Advanced\GrandStay\GrandStay\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
