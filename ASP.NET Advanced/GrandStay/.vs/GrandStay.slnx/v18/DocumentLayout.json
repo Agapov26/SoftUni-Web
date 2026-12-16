@@ -3,12 +3,20 @@
   "WorkspaceRootPath": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay.tests\\grandstay.tests.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
-      "RelativeMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|solutionrelative:grandstay.tests\\grandstay.tests.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+      "AbsoluteMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay.tests\\bookingservicecreatetests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|solutionrelative:grandstay.tests\\bookingservicecreatetests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay.tests\\testdatafactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|solutionrelative:grandstay.tests\\testdatafactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay.tests\\testdbcontextfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|solutionrelative:grandstay.tests\\testdbcontextfactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay.tests\\grandstay.tests.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|solutionrelative:grandstay.tests\\grandstay.tests.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
     },
     {
       "AbsoluteMoniker": "D:0:0:{B092A047-2CD8-4D69-AD32-E56D718117C6}|GrandStay.Tests\\GrandStay.Tests.csproj|c:\\users\\agapo\\desktop\\softuni-web\\asp.net advanced\\grandstay\\grandstay.tests\\unittest1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -22,11 +30,37 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "BookingServiceCreateTests.cs",
+              "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\BookingServiceCreateTests.cs",
+              "RelativeDocumentMoniker": "GrandStay.Tests\\BookingServiceCreateTests.cs",
+              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\BookingServiceCreateTests.cs",
+              "RelativeToolTip": "GrandStay.Tests\\BookingServiceCreateTests.cs",
+              "ViewState": "AgIAADUAAAAAAAAAAAA5wFAAAAAxAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T14:46:02.751Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 1,
+              "Title": "TestDataFactory.cs",
+              "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\TestDataFactory.cs",
+              "RelativeDocumentMoniker": "GrandStay.Tests\\TestDataFactory.cs",
+              "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\TestDataFactory.cs",
+              "RelativeToolTip": "GrandStay.Tests\\TestDataFactory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEUAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T14:35:54.293Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "TestDbContextFactory.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\TestDbContextFactory.cs",
               "RelativeDocumentMoniker": "GrandStay.Tests\\TestDbContextFactory.cs",
@@ -39,20 +73,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "GrandStay.Tests",
+              "DocumentIndex": 3,
+              "Title": "GrandStay.Tests.csproj",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\GrandStay.Tests.csproj",
               "RelativeDocumentMoniker": "GrandStay.Tests\\GrandStay.Tests.csproj",
               "ToolTip": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\GrandStay.Tests.csproj",
               "RelativeToolTip": "GrandStay.Tests\\GrandStay.Tests.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAAKAAAAAAAAAA==",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAwwBkAAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
               "WhenOpened": "2026-12-15T15:13:38.05Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "UnitTest1.cs",
               "DocumentMoniker": "C:\\Users\\agapo\\Desktop\\SoftUni-Web\\ASP.NET Advanced\\GrandStay\\GrandStay.Tests\\UnitTest1.cs",
               "RelativeDocumentMoniker": "GrandStay.Tests\\UnitTest1.cs",
@@ -60,8 +94,7 @@
               "RelativeToolTip": "GrandStay.Tests\\UnitTest1.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-15T15:11:57.97Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-15T15:11:57.97Z"
             }
           ]
         }

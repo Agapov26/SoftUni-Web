@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GrandStay.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e5062b5a11b511f30d01bf2ef4f261eab0ddf6a4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+db9ed495df94ea323cb8bbe71628dfb743b3bff6")]
 [assembly: System.Reflection.AssemblyProductAttribute("GrandStay.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GrandStay.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
