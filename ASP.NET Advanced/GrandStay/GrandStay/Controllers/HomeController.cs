@@ -52,5 +52,5 @@ namespace GrandStay.Controllers
                     ?? HttpContext.TraceIdentifier
             });
         }
-    }
+    } 
 }
